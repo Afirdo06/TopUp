@@ -145,22 +145,27 @@ INSERT INTO `transactions` (`id`, `user_id`, `game_id`, `package_id`, `username_
 
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
+  `name` varchar(255) DEFAULT NULL,
+  `email` varchar(255) DEFAULT NULL,
   `username` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
   `role` varchar(50) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data untuk tabel `users`
 --
 
-INSERT INTO `users` (`id`, `username`, `password`, `role`, `created_at`) VALUES
-(1, 'admin', 'admin1234', 'admin', '2024-12-07 09:09:49'),
-(2, 'afirdo', 'afirdo', 'admin', '2024-12-07 13:17:56'),
-(3, 'user', 'user1234', 'user', '2024-12-11 08:51:49'),
-(4, 'user', 'user1234', 'user', '2024-12-11 08:51:52'),
-(5, 'pakpahan', 'pakpahan', 'admin', '2024-12-14 20:00:43');
+-- Akun demo (kata sandi tersimpan sebagai hash bcrypt; lihat README untuk kredensial demo).
+-- Akun lain sengaja "dikunci" (hash acak tanpa kata sandi yang diketahui).
+INSERT INTO `users` (`id`, `name`, `email`, `username`, `password`, `role`, `created_at`) VALUES
+(1, 'Admin Demo', 'admin@example.com', 'admin', '$2y$10$c4I3ChrsOUbXX8YqEDYRp.F09LyiuxfRgR.qVk2p0qwcwiwYmwW.e', 'admin', '2024-12-07 09:09:49'),
+(2, NULL, NULL, 'afirdo', '$2y$10$Pq28/DqXupsJVO9Nn4fk7epQ4bJT3UXAwLp2hvkqEPXT15QD3F.RG', 'admin', '2024-12-07 13:17:56'),
+(3, 'User Demo', 'user@example.com', 'user', '$2y$10$NZPSA1SqpFyYjdduishFyObASpoe3D9mxEkWyyXSoIDojYssz57oW', 'user', '2024-12-11 08:51:49'),
+(4, NULL, NULL, 'user2', '$2y$10$cDyDJ6/SMiFpMUJM1MeMZ.buY8SYongLZuUEy4EAvNRMvTlB6N86y', 'user', '2024-12-11 08:51:52'),
+(5, NULL, NULL, 'pakpahan', '$2y$10$tOLAEYg/iqfjPsxGbc4tcebRm7aJuGlvBTvynE/2cX/T1j3tIcOYC', 'admin', '2024-12-14 20:00:43');
 
 --
 -- Indexes for dumped tables
@@ -192,7 +197,9 @@ ALTER TABLE `transactions`
 -- Indeks untuk tabel `users`
 --
 ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_users_username` (`username`),
+  ADD UNIQUE KEY `uniq_users_email` (`email`);
 
 --
 -- AUTO_INCREMENT untuk tabel yang dibuang
