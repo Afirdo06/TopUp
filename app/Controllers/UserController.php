@@ -16,7 +16,11 @@ class UserController extends Controller
     // Halaman daftar game
     public function topup()
     {
-        return view('user/topup', ['games' => (new GameModel())->findAll()]);
+        return view('user/topup', [
+            'title' => 'Top-up Game',
+            'cari'  => true,
+            'games' => (new GameModel())->findAll(),
+        ]);
     }
 
     // Halaman pilih paket untuk satu game
@@ -34,6 +38,7 @@ class UserController extends Controller
         $packages = array_values(array_filter($packages, static fn ($package) => $package['id'] != 2));
 
         return view('user/topup_game', [
+            'title'        => 'Top-up ' . $game['name'],
             'game'         => $game,
             'packages'     => $packages,
             'game_id'      => $game_id,
