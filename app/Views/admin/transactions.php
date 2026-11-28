@@ -165,7 +165,7 @@
         <div class="profile-box">
             <div class="profile-card">
                 <img src="https://via.placeholder.com/70" alt="Profile Picture">
-                <h6>Welcome, <?= session()->get('username'); ?>!</h6>
+                <h6>Welcome, <?= esc(session()->get('username')) ?>!</h6>
             </div>
         </div>
         <h4>Admin Menu</h4>
@@ -202,19 +202,22 @@
 <?php foreach ($transactions as $transaction): ?>
 
         <tr>
-            <td><?= $transaction['id'] ?></td>
-            <td><?= $transaction['username'] ?></td>
-            <td><?= $transaction['username_game'] ?></td>
-            <td><?= $transaction['game_user_id'] ?></td>
-            <td><?= $transaction['email'] ?></td>
-            <td><?= $transaction['game_name'] ?></td>
-            <td><?= $transaction['package_name'] ?></td>
+            <td><?= esc($transaction['id']) ?></td>
+            <td><?= esc($transaction['username']) ?></td>
+            <td><?= esc($transaction['username_game']) ?></td>
+            <td><?= esc($transaction['game_user_id']) ?></td>
+            <td><?= esc($transaction['email']) ?></td>
+            <td><?= esc($transaction['game_name']) ?></td>
+            <td><?= esc($transaction['package_name']) ?></td>
             
-            <td><?= ucfirst($transaction['payment_method']) ?></td> <!-- Display the payment_method here -->
-            <td><?= $transaction['created_at'] ?></td>
+            <td><?= esc(ucfirst($transaction['payment_method'])) ?></td> <!-- Display the payment_method here -->
+            <td><?= esc($transaction['created_at']) ?></td>
             <td>
                 <a href="<?= site_url('admin/transactions/edit/'.$transaction['id']) ?>" class="btn btn-warning btn-sm">Edit</a>
-                <a href="<?= site_url('admin/transactions/delete/'.$transaction['id']) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Apakah Anda yakin ingin menghapus transaksi ini?')">Hapus</a>
+                <form action="<?= site_url('admin/transactions/delete/' . $transaction['id']) ?>" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi ini?')">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                </form>
             </td>
         </tr>
     <?php endforeach; ?>

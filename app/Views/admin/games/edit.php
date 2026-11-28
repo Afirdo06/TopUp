@@ -99,7 +99,7 @@
         <div class="profile-box">
             <div class="profile-card">
                 <img src="https://via.placeholder.com/70" alt="Profile Picture">
-                <h6>Welcome, <?= session()->get('username'); ?>!</h6>
+                <h6>Welcome, <?= esc(session()->get('username')) ?>!</h6>
             </div>
         </div>
         <h4>Admin Menu</h4>
@@ -119,15 +119,16 @@
                 <h5>Edit Detail Game</h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="/admin/games/update/<?= $game['id']; ?>" enctype="multipart/form-data">
+                <form method="POST" action="/admin/games/update/<?= esc($game['id']) ?>" enctype="multipart/form-data">
+                    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label for="name" class="form-label">Nama Game</label>
-                        <input type="text" class="form-control" id="name" name="name" value="<?= $game['name']; ?>" required>
+                        <input type="text" class="form-control" id="name" name="name" value="<?= esc($game['name']) ?>" required>
                     </div>
                     <div class="mb-3">
                         <label for="image" class="form-label">Gambar Game</label>
                         <input type="file" class="form-control" id="image" name="image">
-                        <img src="/uploads/<?= $game['image']; ?>" width="100" class="mt-2" alt="<?= $game['name']; ?>">
+                        <img src="/uploads/<?= esc($game['image']) ?>" width="100" class="mt-2" alt="<?= esc($game['name']) ?>">
                     </div>
                     <button type="submit" class="btn btn-primary">Update Game</button>
                     <a href="/admin/manage_games" class="btn btn-secondary">Kembali</a>

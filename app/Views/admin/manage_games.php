@@ -183,7 +183,7 @@
         <div class="profile-box">
             <div class="profile-card">
                 <img src="https://via.placeholder.com/70" alt="Profile Picture">
-                <h6>Welcome, <?= session()->get('username'); ?>!</h6>
+                <h6>Welcome, <?= esc(session()->get('username')) ?>!</h6>
             </div>
         </div>
         <h4>Admin Menu</h4>
@@ -201,7 +201,7 @@
         <!-- Flash Error Message -->
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger mt-3">
-                <?= session()->getFlashdata('error') ?>
+                <?= esc(session()->getFlashdata('error')) ?>
             </div>
         <?php endif; ?>
 
@@ -231,13 +231,16 @@
                     <tbody>
                         <?php foreach ($games as $game): ?>
                             <tr>
-                                <td><?= $game['id'] ?></td>
-                                <td><img src="/uploads/<?= $game['image'] ?>" alt="<?= $game['name'] ?>" style="width: 60px; height: 60px; object-fit: cover;"></td>
+                                <td><?= esc($game['id']) ?></td>
+                                <td><img src="/uploads/<?= esc($game['image']) ?>" alt="<?= esc($game['name']) ?>" style="width: 60px; height: 60px; object-fit: cover;"></td>
                                 <td class="game-name"><?= htmlspecialchars($game['name']) ?></td>
                                 <td>
-                                    <a href="/admin/games/edit/<?= $game['id'] ?>" class="btn btn-warning btn-sm">Edit</a>
-                                    <a href="/admin/games/delete/<?= $game['id'] ?>" class="btn btn-danger btn-sm"
-                                        onclick="return confirm('Apakah Anda yakin ingin menghapus game ini?')">Hapus</a>
+                                    <a href="/admin/games/edit/<?= esc($game['id']) ?>" class="btn btn-warning btn-sm">Edit</a>
+                                    <form action="/admin/games/delete/<?= esc($game['id']) ?>" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus game ini?')">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

@@ -297,13 +297,13 @@
     <div class="container">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success">
-                <?= session()->getFlashdata('success') ?>
+                <?= esc(session()->getFlashdata('success')) ?>
             </div>
         <?php endif; ?>
 
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger">
-                <?= session()->getFlashdata('error') ?>
+                <?= esc(session()->getFlashdata('error')) ?>
             </div>
         <?php endif; ?>
 
@@ -314,7 +314,7 @@
 
             <div class="game-content">
                 <div class="game-info">
-                    <img src="<?= base_url('uploads/' . $game['image']); ?>" alt="<?= htmlspecialchars($game['name']); ?>" class="game-image">
+                    <img src="<?= esc(base_url('uploads/' . $game['image'])) ?>" alt="<?= htmlspecialchars($game['name']); ?>" class="game-image">
                     <div class="game-description">
                         <h3><i class="fas fa-info-circle"></i> Tentang Game</h3>
                         <p><?= htmlspecialchars($game['description'] ?? 'Top-up game ini memungkinkan Anda mendapatkan item dan mata uang dalam game dengan cepat dan aman. Pilih paket yang sesuai dengan kebutuhan Anda dan nikmati pengalaman bermain yang lebih seru!'); ?></p>
@@ -342,10 +342,10 @@
                             <label class="form-label"><i class="fas fa-box"></i> Pilih Paket</label>
                             <div id="packages" style="display: flex; flex-wrap: wrap;">
                                 <?php foreach ($packages as $package): ?>
-                                    <div class="package-card" onclick="selectPackage(<?= $package['id'] ?>, this)">
+                                    <div class="package-card" onclick="selectPackage(<?= esc($package['id']) ?>, this)">
                                         <div class="package-name"><?= htmlspecialchars($package['package_name']) ?></div>
                                         <div class="package-price">Rp <?= number_format($package['price'], 0, ',', '.') ?></div>
-                                        <input type="radio" name="package_id" value="<?= $package['id'] ?>" style="display: none;">
+                                        <input type="radio" name="package_id" value="<?= esc($package['id']) ?>" style="display: none;">
                                     </div>
                                 <?php endforeach; ?>
                             </div>

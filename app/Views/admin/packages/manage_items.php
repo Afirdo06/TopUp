@@ -160,7 +160,7 @@
         <div class="profile-box">
             <div class="profile-card">
                 <img src="https://via.placeholder.com/70" alt="Profile Picture">
-                <h6>Welcome, <?= session()->get('username'); ?>!</h6>
+                <h6>Welcome, <?= esc(session()->get('username')) ?>!</h6>
             </div>
         </div>
         <h4>Admin Menu</h4>
@@ -177,16 +177,16 @@
         <!-- Pesan Flashdata -->
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success mt-3">
-                <?= session()->getFlashdata('success') ?>
+                <?= esc(session()->getFlashdata('success')) ?>
             </div>
         <?php elseif (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger mt-3">
-                <?= session()->getFlashdata('error') ?>
+                <?= esc(session()->getFlashdata('error')) ?>
             </div>
         <?php endif; ?>
 
         <!-- Tombol Tambah Paket -->
-        <a href="/admin/packages/add/<?= $game['id'] ?>" class="btn btn-primary mb-3">Tambah Paket</a>
+        <a href="/admin/packages/add/<?= esc($game['id']) ?>" class="btn btn-primary mb-3">Tambah Paket</a>
         <a href="/admin/manage_packages" class="btn btn-secondary mb-3">Kembali ke Pilih Game</a>
 
         <div class="row">
@@ -197,7 +197,7 @@
                             <div class="card-body">
                                 <h5 class="card-title"><?= htmlspecialchars($package['package_name']) ?></h5>
                                 <p class="card-text">Harga: <?= htmlspecialchars($package['price']) ?> <?= htmlspecialchars($package['currency_type']) ?></p>
-                                <a href="/admin/packages/edit/<?= $package['id'] ?>" class="btn btn-warning">Edit</a>
+                                <a href="/admin/packages/edit/<?= esc($package['id']) ?>" class="btn btn-warning">Edit</a>
 
                                 <!-- Form Delete Paket -->
                                 <form action="<?= site_url('/admin/packages/delete/'.$package['id']) ?>" method="POST" style="display:inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus paket ini?');">

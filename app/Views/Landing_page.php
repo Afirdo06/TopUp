@@ -205,7 +205,7 @@
                 <div class="col-md-3 mb-4">
                     <div class="card game-card">
                         <a href="<?= base_url('login'); ?>">
-                            <img src="<?= base_url('uploads/' . $game['image']); ?>" class="card-img-top" alt="<?= htmlspecialchars($game['name']); ?>">
+                            <img src="<?= esc(base_url('uploads/' . $game['image'])) ?>" class="card-img-top" alt="<?= htmlspecialchars($game['name']); ?>">
                         </a>
                         <div class="card-body">
                             <h5 class="card-title"><?= htmlspecialchars($game['name']); ?></h5>

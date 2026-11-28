@@ -81,11 +81,11 @@
     <!-- Pesan Flashdata -->
     <?php if (session()->getFlashdata('success')): ?>
         <div class="alert alert-success">
-            <?= session()->getFlashdata('success') ?>
+            <?= esc(session()->getFlashdata('success')) ?>
         </div>
     <?php elseif (session()->getFlashdata('error')): ?>
         <div class="alert alert-danger">
-            <?= session()->getFlashdata('error') ?>
+            <?= esc(session()->getFlashdata('error')) ?>
         </div>
     <?php endif; ?>
 
@@ -100,7 +100,7 @@
                     <select name="game_id" id="game_id" class="form-control" required>
                         <option value="">Pilih Game</option>
                         <?php foreach ($games as $game): ?>
-                            <option value="<?= $game['id'] ?>"><?= $game['name'] ?></option>
+                            <option value="<?= esc($game['id']) ?>"><?= esc($game['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -111,7 +111,7 @@
                     <select name="package_id" id="package_id" class="form-control" required>
                         <option value="">Pilih Paket</option>
                         <?php foreach ($packages as $package): ?>
-                            <option value="<?= $package['id'] ?>"><?= $package['package_name'] ?></option>
+                            <option value="<?= esc($package['id']) ?>"><?= esc($package['package_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
