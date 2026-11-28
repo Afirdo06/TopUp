@@ -12,99 +12,120 @@ class LoginController extends Controller
         return view('login');
     }
 
-    // Method untuk memproses login
+    // Memproses login
     public function login_process()
     {
         $session = session();
-        $model = new UserModel();
-    
-        // Ambil data username dan password
-        $username = $this->request->getPost('username');
-        $password = $this->request->getPost('password');
-    
-        // Cek apakah username dan password cocok
-        $user = $model->where('username', $username)->first();
-    
-        // Verifikasi jika user ditemukan dan password sesuai
-        if ($user && $password == $user['password']) {
-            // Menyimpan data session
-            $session->set('isLoggedIn', true);
-            $session->set('username', $user['username']);
-            $session->set('role', $user['role']);
-            $session->set('user_id', $user['id']); // Menambahkan user_id ke session
-    
-            // Cek role untuk menentukan redirect
-            if ($user['role'] === 'admin') {
-                return redirect()->to('/admin/dashboard'); // Redirect ke dashboard admin
-            } elseif ($user['role'] === 'user') {
-                return redirect()->to('user/topup'); // Redirect ke halaman topup untuk user
-            }
-        } else {
-            // Jika login gagal
-            $session->setFlashdata('error', 'Username atau password salah');
-            return redirect()->to('login');
+
+        // Batasi percobaan login: maksimal 5 kali per menit untuk satu alamat IP
+        $throttler = \Config\Services::throttler();
+        if (! $throttler->check('login_' . md5($this->request->getIPAddress()), 5, MINUTE)) {
+            $session->setFlashdata('error', 'Terlalu banyak percobaan login. Coba lagi satu menit lagi.');
+            return redirect()->to('/login');
         }
-    }
-    
-    // Method untuk logout
-    public function logout()
-    {
-        $session = session();
-        $session->destroy(); // Hapus session
-        return redirect()->to('/login'); // Kembali ke halaman login
+
+        $username = trim((string) $this->request->getPost('username'));
+        $password = (string) $this->request->getPost('password');
+
+        $model = new UserModel();
+        $user  = $model->where('username', $username)->first();
+
+        if ($user && $this->verifyPassword($model, $user, $password)) {
+            // Buat ID sesi baru agar sesi lama tidak bisa dipakai ulang (session fixation)
+            $session->regenerate(true);
+            $session->set([
+                'isLoggedIn' => true,
+                'username'   => $user['username'],
+                'role'       => $user['role'],
+                'user_id'    => $user['id'],
+            ]);
+
+            return redirect()->to($user['role'] === 'admin' ? '/admin/dashboard' : '/user/topup');
+        }
+
+        // Pesan sama untuk username salah dan password salah
+        $session->setFlashdata('error', 'Username atau password salah');
+        return redirect()->to('/login');
     }
 
-    // Method untuk menampilkan form register
+    /**
+     * Memeriksa password. Akun lama yang masih menyimpan password polos
+     * diterima sekali, lalu otomatis diubah menjadi hash saat berhasil login.
+     */
+    private function verifyPassword(UserModel $model, array $user, string $password): bool
+    {
+        $stored = (string) $user['password'];
+        $isHash = password_get_info($stored)['algo'] !== null;
+
+        $valid = $isHash
+            ? password_verify($password, $stored)
+            : hash_equals($stored, $password);
+
+        if ($valid && (! $isHash || password_needs_rehash($stored, PASSWORD_DEFAULT))) {
+            $model->update($user['id'], ['password' => password_hash($password, PASSWORD_DEFAULT)]);
+        }
+
+        return $valid;
+    }
+
+    // Logout
+    public function logout()
+    {
+        session()->destroy();
+        return redirect()->to('/login');
+    }
+
     public function register()
     {
         return view('register');
     }
 
-    // Method untuk memproses register
+    // Memproses pendaftaran
     public function register_process()
     {
-        $model = new UserModel();
         $session = session();
+        $model   = new UserModel();
 
-        // Ambil data dari form
-        $name = $this->request->getPost('name');
-        $email = $this->request->getPost('email');
-        $username = $this->request->getPost('username');
-        $password = $this->request->getPost('password');
-        $confirm_password = $this->request->getPost('confirm_password');
+        $rules = [
+            'name'             => 'required|min_length[3]|max_length[100]',
+            'email'            => 'required|valid_email|max_length[150]',
+            'username'         => 'required|alpha_numeric_punct|min_length[4]|max_length[50]',
+            'password'         => 'required|min_length[8]|max_length[72]',
+            'confirm_password' => 'required|matches[password]',
+        ];
 
-        // Validasi
-        if ($password !== $confirm_password) {
-            $session->setFlashdata('error', 'Password dan konfirmasi password tidak cocok');
-            return redirect()->to('/register');
+        if (! $this->validate($rules)) {
+            $session->setFlashdata('error', implode(' ', $this->validator->getErrors()));
+            return redirect()->to('/register')->withInput();
         }
 
-        // Cek apakah username atau email sudah ada
+        $username = trim((string) $this->request->getPost('username'));
+        $email    = trim((string) $this->request->getPost('email'));
+
         if ($model->where('username', $username)->first()) {
             $session->setFlashdata('error', 'Username sudah digunakan');
-            return redirect()->to('/register');
+            return redirect()->to('/register')->withInput();
         }
 
         if ($model->where('email', $email)->first()) {
             $session->setFlashdata('error', 'Email sudah digunakan');
-            return redirect()->to('/register');
+            return redirect()->to('/register')->withInput();
         }
 
-        // Simpan data user baru
-        $data = [
-            'name' => $name,
-            'email' => $email,
+        $saved = $model->save([
+            'name'     => trim((string) $this->request->getPost('name')),
+            'email'    => $email,
             'username' => $username,
-            'password' => $password, // Dalam produksi, hash password
-            'role' => 'user' // Default role user
-        ];
+            'password' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
+            'role'     => 'user', // peran selalu "user"; admin dibuat manual oleh pengelola
+        ]);
 
-        if ($model->save($data)) {
+        if ($saved) {
             $session->setFlashdata('success', 'Registrasi berhasil, silakan login');
             return redirect()->to('/login');
-        } else {
-            $session->setFlashdata('error', 'Registrasi gagal, coba lagi');
-            return redirect()->to('/register');
         }
+
+        $session->setFlashdata('error', 'Registrasi gagal, coba lagi');
+        return redirect()->to('/register')->withInput();
     }
 }
