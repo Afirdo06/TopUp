@@ -1,60 +1,73 @@
-# CodeIgniter 4 Framework
+# TopUp
 
-## What is CodeIgniter?
+Aplikasi web **top-up game** dengan dua peran: **pengguna** yang memesan top-up, dan **admin** yang mengelola game, paket harga, dan transaksi. Dibangun dengan PHP dan CodeIgniter 4 sebagai tugas perkuliahan, lalu diperkuat keamanannya.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Fitur
+**Pengguna**
+- Daftar dan login (kata sandi disimpan sebagai hash bcrypt).
+- Memilih game dan paket, mengisi ID akun game, memilih metode pembayaran (QRIS, DANA, OVO, Alfamart, Indomaret, transfer bank), lalu mengirim pesanan.
 
-This repository holds the distributable version of the framework.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+**Admin**
+- Dashboard ringkasan (jumlah game, paket, transaksi) dan grafik transaksi per game.
+- Kelola game (nama, gambar), paket harga, dan transaksi (tambah, ubah, hapus).
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Teknologi
+PHP 8.1+ &middot; CodeIgniter 4 &middot; MySQL/MariaDB &middot; Bootstrap &middot; Chart.js
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## Menjalankan di komputer sendiri
+1. Pastikan PHP 8.1+ (ekstensi `intl`, `mbstring`, `mysqli`) dan MySQL/MariaDB terpasang (misalnya lewat Laragon atau XAMPP).
+2. Buat database lalu impor skema dan data contoh:
+   ```sql
+   CREATE DATABASE db_uts_10122491 CHARACTER SET utf8mb4;
+   ```
+   ```bash
+   mysql -u root db_uts_10122491 < Topup.sql
+   ```
+3. Salin berkas konfigurasi dan sesuaikan:
+   ```bash
+   cp env .env
+   ```
+   Isi `app.baseURL` dan bagian `database.default.*` di `.env`. Berkas `.env` tidak ikut tersimpan di Git.
+4. Jalankan server pengembangan:
+   ```bash
+   php spark serve
+   ```
+   Buka `http://localhost:8080`.
 
-## Important Change with index.php
+### Akun demo
+| Peran | Username | Kata sandi |
+|---|---|---|
+| Admin | `admin` | `Admin@Demo2026` |
+| Pengguna | `user` | `User@Demo2026` |
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+Akun lain pada `Topup.sql` sengaja "dikunci" (tidak ada kata sandi yang diketahui). **Ganti kata sandi akun demo sebelum aplikasi dipasang di server publik.**
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+### Memperbarui database lama
+Jika database sudah berjalan (dibuat dari versi lama `Topup.sql`), jalankan `database/perbaikan.sql` untuk menambah kolom yang dibutuhkan dan indeks unik. Kata sandi lama yang masih polos otomatis diubah menjadi hash saat pemiliknya berhasil login.
 
-**Please** read the user guide for a better explanation of how CI4 works!
+## Keamanan
+Hasil audit dan perbaikan pada versi ini:
+- **Kata sandi di-hash** (`password_hash`/`password_verify`), akun lama dimigrasi otomatis saat login.
+- **Hak akses admin dijaga** di level route (`auth:admin`), sebelumnya pengguna biasa bisa membuka halaman admin.
+- **Proteksi CSRF** aktif untuk semua form dan permintaan AJAX; aksi hapus hanya lewat `POST`.
+- **Unggah gambar dibatasi** (JPG, PNG, WEBP, maks. 2 MB), diperiksa dari isi berkas, dan disimpan dengan nama acak.
+- **Output di-escape** (`esc()`) untuk mencegah XSS.
+- **Pembatasan percobaan login** (5 kali per menit per IP) dan **regenerasi ID sesi** setelah login.
+- **Validasi pesanan di sisi server:** paket harus milik game yang dipilih, metode pembayaran dari daftar yang diizinkan, dan `user_id` selalu diambil dari sesi.
+- Header keamanan (`SecureHeaders`) aktif.
 
-## Repository Management
+Catatan: logout masih lewat tautan `GET` (dampak kecil), dan aplikasi ini belum terhubung ke payment gateway sungguhan.
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+## Struktur singkat
+```
+app/Controllers   UserController, AdminController, TransactionController, LoginController
+app/Filters       AuthFilter (auth dan auth:admin)
+app/Models        Game, Package, Transaction, User
+app/Views         halaman pengguna dan admin
+app/Config        Routes, Filters, dan konfigurasi CI4
+database/         perbaikan.sql (migrasi untuk database lama)
+Topup.sql         skema dan data contoh
+```
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
-
-## Contributing
-
-We welcome contributions from the community.
-
-Please read the [*Contributing to CodeIgniter*](https://github.com/codeigniter4/CodeIgniter4/blob/develop/CONTRIBUTING.md) section in the development repository.
-
-## Server Requirements
-
-PHP version 8.1 or higher is required, with the following extensions installed:
-
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - If you are still using PHP 7.4 or 8.0, you should upgrade immediately.
-> - The end of life date for PHP 8.1 will be December 31, 2025.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+## Lisensi
+MIT, lihat berkas `LICENSE`.
