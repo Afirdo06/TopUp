@@ -139,6 +139,8 @@ class TransactionController extends BaseController
     {
         $validation = \Config\Services::validation();
         $validation->setRules([
+            'game_id' => 'required|is_natural_no_zero',
+            'package_id' => 'required|is_natural_no_zero',
             'username_game' => 'required|max_length[100]',
             'game_user_id' => 'required|max_length[50]',
             'email' => 'required|valid_email',
@@ -149,10 +151,18 @@ class TransactionController extends BaseController
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
     
+        // Paket harus milik game yang dipilih
+        $package = $this->packageModel->find($this->request->getPost('package_id'));
+        if (!$package || (int) $package['game_id'] !== (int) $this->request->getPost('game_id')) {
+            return redirect()->back()->withInput()->with('error', 'Paket tidak sesuai dengan game yang dipilih.');
+        }
+
         $db = \Config\Database::connect();
         $builder = $db->table('transactions');
         $builder->where('id', $id);
         $builder->update([
+            'game_id' => $package['game_id'],
+            'package_id' => $package['id'],
             'username_game' => $this->request->getPost('username_game'),
             'game_user_id' => $this->request->getPost('game_user_id'),
             'email' => $this->request->getPost('email'),
