@@ -16,7 +16,7 @@
                 <li><a href="<?= site_url('/admin/dashboard') ?>">Dashboard</a></li>
                 <li><a href="<?= site_url('/admin/transactions') ?>">Transaksi</a></li>
                 <!-- Tambahkan menu lainnya -->
-                <li><a href="<?= site_url('/logout') ?>">Logout</a></li>
+                <li><a href="<?= site_url('/admin/logout') ?>">Logout</a></li>
             </ul>
         </nav>
     </header>

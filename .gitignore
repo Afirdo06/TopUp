@@ -1,0 +1,20 @@
+# Kredensial dan konfigurasi lokal
+.env
+
+# Berkas yang dihasilkan aplikasi
+writable/cache/*
+writable/debugbar/*
+writable/logs/*
+writable/session/*
+writable/uploads/*
+!writable/**/index.html
+!writable/**/.htaccess
+
+# Dependensi dan alat
+vendor/
+node_modules/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

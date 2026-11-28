@@ -18,10 +18,6 @@ class TransactionController extends BaseController
         $this->transactionModel = new TransactionModel();
         $this->gameModel = new GameModel();
         $this->packageModel = new PackageModel();
-
-        if (!session()->has('user_id')) {
-            return redirect()->to('/login')->with('error', 'Anda harus login terlebih dahulu.');
-        }
     }
 
     // Halaman utama transaksi (list transaksi)
@@ -70,19 +66,22 @@ class TransactionController extends BaseController
     {
         $user_id = session()->get('user_id'); // Ambil user_id dari session
         
-        // Debug: Tampilkan nilai user_id
-        log_message('debug', 'User ID: ' . $user_id);
-
         // Validasi input
         if (!$this->validate([
-            'game_id' => 'required',
-            'package_id' => 'required',
-            'username_game' => 'required',
-            'game_user_id' => 'required',
+            'game_id' => 'required|is_natural_no_zero',
+            'package_id' => 'required|is_natural_no_zero',
+            'username_game' => 'required|max_length[100]',
+            'game_user_id' => 'required|max_length[50]',
             'email' => 'required|valid_email',
-            'payment_method' => 'required|in_list[qris,dana,gopay,alfamart,indomart,bni,bri,bca]'  // Perbaiki validasi payment_method
+            'payment_method' => 'required|in_list[qris,dana,ovo,gopay,alfamart,indomart,indomaret,transfer_bank,bank_transfer,credit_card,bni,bri,bca]'
         ])) {
             return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan pada validasi input');
+        }
+
+        // Paket harus benar-benar milik game yang dipilih
+        $package = $this->packageModel->find($this->request->getPost('package_id'));
+        if (!$package || (int) $package['game_id'] !== (int) $this->request->getPost('game_id')) {
+            return redirect()->back()->withInput()->with('error', 'Paket tidak sesuai dengan game yang dipilih.');
         }
 
         // Menyimpan data transaksi
@@ -143,21 +142,17 @@ class TransactionController extends BaseController
             'username_game' => 'required|max_length[100]',
             'game_user_id' => 'required|max_length[50]',
             'email' => 'required|valid_email',
-            'payment_method' => 'required|in_list[qris,dana,gopay,alfamart,indomart,bni,bri,bca]'  // Pastikan validasi payment_method sesuai
+            'payment_method' => 'required|in_list[qris,dana,ovo,gopay,alfamart,indomart,indomaret,transfer_bank,bank_transfer,credit_card,bni,bri,bca]'  // Pastikan validasi payment_method sesuai
         ]);
     
         if (!$this->validate($validation->getRules())) {
             return redirect()->back()->withInput()->with('errors', $validation->getErrors());
         }
     
-        // Ambil user_id dari session
-        $user_id = session()->get('user_id'); // Pastikan user_id ada di sesi
-    
         $db = \Config\Database::connect();
         $builder = $db->table('transactions');
         $builder->where('id', $id);
         $builder->update([
-            'user_id' => $user_id, // Menyimpan user_id dari session
             'username_game' => $this->request->getPost('username_game'),
             'game_user_id' => $this->request->getPost('game_user_id'),
             'email' => $this->request->getPost('email'),

@@ -186,7 +186,7 @@
         <div class="profile-box">
             <div class="profile-card">
                 <img src="https://via.placeholder.com/70" alt="Profile Picture">
-                <h6>Welcome, <?= session()->get('username'); ?>!</h6>
+                <h6>Welcome, <?= esc(session()->get('username')) ?>!</h6>
             </div>
         </div>
         <h4>Admin Menu</h4>
@@ -264,9 +264,9 @@
                     <?php if (!empty($games)): ?>
                         <?php foreach ($games as $game): ?>
                             <div class="col-md-3 mb-4">
-                                <div class="game-box" <?php if (session()->get('role') !== 'admin'): ?>onclick="window.location='/user/topup_game/<?= $game['id']; ?>'"<?php endif; ?>>
-                                    <img src="/uploads/<?= $game['image']; ?>" alt="<?= $game['name']; ?>">
-                                    <h5><?= $game['name']; ?></h5>
+                                <div class="game-box" <?php if (session()->get('role') !== 'admin'): ?>onclick="window.location='/user/topup_game/<?= esc($game['id']) ?>'"<?php endif; ?>>
+                                    <img src="/uploads/<?= esc($game['image']) ?>" alt="<?= esc($game['name']) ?>">
+                                    <h5><?= esc($game['name']) ?></h5>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -288,8 +288,8 @@
                         <?php foreach ($packages as $package): ?>
                             <div class="col-md-2 mb-4">
                                 <div class="package-box">
-                                    <h6><?= $package['game_name']; ?></h6>
-                                    <p><strong>Package:</strong> <?= $package['package_name']; ?></p>
+                                    <h6><?= esc($package['game_name']) ?></h6>
+                                    <p><strong>Package:</strong> <?= esc($package['package_name']) ?></p>
                                     <p class="price"><?= number_format($package['price'], 2); ?> IDR</p>
                                 </div>
                             </div>
@@ -330,10 +330,10 @@
         const transactionsChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: <?= json_encode($gameNames) ?>,
+                labels: <?= json_encode($gameNames, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
                 datasets: [{
                     label: 'Number of Transactions',
-                    data: <?= json_encode($transactionCounts) ?>,
+                    data: <?= json_encode($transactionCounts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
                     backgroundColor: 'rgba(255, 193, 7, 0.5)',
                     borderColor: 'rgba(255, 193, 7, 1)',
                     borderWidth: 1

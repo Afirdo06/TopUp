@@ -27,7 +27,7 @@
         <!-- Menampilkan pesan error jika ada -->
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger">
-                <?= session()->getFlashdata('error') ?>
+                <?= esc(session()->getFlashdata('error')) ?>
             </div>
         <?php endif; ?>
 
@@ -37,13 +37,13 @@
     <!-- Nama Paket -->
     <div class="mb-3">
         <label for="package_name" class="form-label">Nama Paket</label>
-        <input type="text" class="form-control" id="package_name" name="package_name" value="<?= old('package_name', $package['package_name']) ?>" required>
+        <input type="text" class="form-control" id="package_name" name="package_name" value="<?= esc(old('package_name', $package['package_name'])) ?>" required>
     </div>
 
     <!-- Harga -->
     <div class="mb-3">
         <label for="price" class="form-label">Harga</label>
-        <input type="number" class="form-control" id="price" name="price" value="<?= old('price', $package['price']) ?>" required>
+        <input type="number" class="form-control" id="price" name="price" value="<?= esc(old('price', $package['price'])) ?>" required>
     </div>
 
     <!-- Jenis Mata Uang -->

@@ -15,22 +15,22 @@
         <?= csrf_field() ?>
         <div class="mb-3">
             <label for="username_game" class="form-label">Username Game</label>
-            <input type="text" name="username_game" id="username_game" class="form-control" value="<?= $transaction['username_game'] ?>" required>
+            <input type="text" name="username_game" id="username_game" class="form-control" value="<?= esc($transaction['username_game']) ?>" required>
         </div>
         <div class="mb-3">
             <label for="game_user_id" class="form-label">Game User ID</label>
-            <input type="text" name="game_user_id" id="game_user_id" class="form-control" value="<?= $transaction['game_user_id'] ?>" required>
+            <input type="text" name="game_user_id" id="game_user_id" class="form-control" value="<?= esc($transaction['game_user_id']) ?>" required>
         </div>
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" name="email" id="email" class="form-control" value="<?= $transaction['email'] ?>" required>
+            <input type="email" name="email" id="email" class="form-control" value="<?= esc($transaction['email']) ?>" required>
         </div>
         <div class="mb-3">
     <label for="game_id" class="form-label">Game</label>
     <select name="game_id" id="game_id" class="form-control" required>
         <?php foreach ($games as $game): ?>
-            <option value="<?= $game['id'] ?>" <?= $game['id'] == $transaction['game_id'] ? 'selected' : '' ?>>
-                <?= $game['name'] ?>
+            <option value="<?= esc($game['id']) ?>" <?= $game['id'] == $transaction['game_id'] ? 'selected' : '' ?>>
+                <?= esc($game['name']) ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -40,8 +40,8 @@
             <label for="package_id" class="form-label">Package</label>
             <select name="package_id" id="package_id" class="form-control" required>
                 <?php foreach ($packages as $package): ?>
-                    <option value="<?= $package['id'] ?>" <?= $package['id'] == $transaction['package_id'] ? 'selected' : '' ?>>
-                        <?= $package['package_name'] ?>
+                    <option value="<?= esc($package['id']) ?>" <?= $package['id'] == $transaction['package_id'] ? 'selected' : '' ?>>
+                        <?= esc($package['package_name']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>

@@ -162,7 +162,7 @@
         <div class="profile-box">
             <div class="profile-card">
                 <img src="https://via.placeholder.com/70" alt="Profile Picture">
-                <h6>Welcome, <?= session()->get('username'); ?>!</h6>
+                <h6>Welcome, <?= esc(session()->get('username')) ?>!</h6>
             </div>
         </div>
         <h4>Admin Menu</h4>
@@ -180,7 +180,7 @@
         <!-- Flash Error Message -->
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger mt-3">
-                <?= session()->getFlashdata('error') ?>
+                <?= esc(session()->getFlashdata('error')) ?>
             </div>
         <?php endif; ?>
 
@@ -207,11 +207,11 @@
                     <tbody>
                         <?php foreach ($games as $game): ?>
                             <tr>
-                                <td><?= $game['id'] ?></td>
-                                <td><img src="/uploads/<?= $game['image'] ?>" alt="<?= $game['name'] ?>" style="width: 60px; height: 60px; object-fit: cover;"></td>
+                                <td><?= esc($game['id']) ?></td>
+                                <td><img src="/uploads/<?= esc($game['image']) ?>" alt="<?= esc($game['name']) ?>" style="width: 60px; height: 60px; object-fit: cover;"></td>
                                 <td class="game-name"><?= htmlspecialchars($game['name']) ?></td>
                                 <td>
-                                    <a href="/admin/packages/manage_items/<?= $game['id'] ?>" class="btn btn-primary btn-sm">Kelola Paket</a>
+                                    <a href="/admin/packages/manage_items/<?= esc($game['id']) ?>" class="btn btn-primary btn-sm">Kelola Paket</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

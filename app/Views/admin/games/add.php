@@ -52,6 +52,7 @@
         <div class="card mt-4">
             <div class="card-body">
             <form method="POST" action="/admin/games/save" enctype="multipart/form-data">
+    <?= csrf_field() ?>
     <div class="mb-3">
         <label for="name" class="form-label">Game Name</label>
         <input type="text" class="form-control" id="name" name="name" required>

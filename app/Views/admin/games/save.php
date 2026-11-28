@@ -1,4 +1,5 @@
 <form action="/admin/games/save" method="POST" enctype="multipart/form-data">
+    <?= csrf_field() ?>
     <div>
         <label for="name">Game Name</label>
         <input type="text" id="name" name="name" required>

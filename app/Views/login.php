@@ -133,7 +133,7 @@
 
             <?php if (session()->getFlashdata('error')): ?>
                 <div class="alert alert-danger mt-2">
-                    <?= session()->getFlashdata('error'); ?>
+                    <?= esc(session()->getFlashdata('error')) ?>
                 </div>
             <?php endif; ?>
 
