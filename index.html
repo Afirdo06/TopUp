@@ -1,65 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TopUp Application</title>
+    <title>TopUp: aplikasi top-up game (PHP, CodeIgniter 4)</title>
+    <meta name="description" content="Aplikasi web top-up game dengan peran pengguna dan admin, dibangun dengan PHP dan CodeIgniter 4.">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 50px;
-            background-color: #f4f4f4;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #333;
-        }
-        p {
-            color: #666;
-            line-height: 1.6;
-        }
-        .links {
-            margin-top: 30px;
-        }
-        a {
-            display: inline-block;
-            margin: 10px;
-            padding: 10px 20px;
-            background: #007bff;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-        a:hover {
-            background: #0056b3;
-        }
+        :root { --bg:#0b1020; --card:#151d3b; --line:#27315c; --ink:#eef1ff; --mute:#9aa6d4; --accent:#ff8a1f; --blue:#4c7dff; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background: radial-gradient(900px 400px at 50% -120px, #1a2a66, transparent 70%), var(--bg); color: var(--ink); line-height: 1.65; }
+        .wrap { width: min(760px, 100% - 32px); margin: 0 auto; padding: 48px 0 64px; }
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(255,138,31,.15); color: #ffb347; font-weight: 700; font-size: 13px; }
+        h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; margin: 14px 0 10px; letter-spacing: -.02em; }
+        h1 em { font-style: normal; color: var(--accent); }
+        h2 { font-size: 20px; margin: 34px 0 12px; }
+        p { color: var(--mute); margin: 0 0 12px; }
+        .note { border-left: 4px solid var(--blue); background: var(--card); padding: 14px 18px; border-radius: 0 12px 12px 0; color: #cdd5ff; }
+        ul { padding-left: 20px; color: var(--mute); }
+        li { margin: 6px 0; }
+        li strong { color: var(--ink); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+        .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+        .box b { display: block; margin-bottom: 4px; }
+        pre { background: #070b18; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: #cdd5ff; font-size: 14px; }
+        code { font-family: ui-monospace, Consolas, monospace; }
+        .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+        .links a { text-decoration: none; padding: 11px 22px; border-radius: 999px; font-weight: 700; }
+        .links a.p { background: linear-gradient(135deg, #ff8a1f, #ff6a3d); color: #fff; }
+        .links a.g { border: 1px solid var(--line); color: var(--ink); }
+        .links a:hover { filter: brightness(1.1); }
+        footer { margin-top: 40px; color: var(--mute); font-size: 13.5px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>TopUp Application</h1>
-        <p>This is a PHP-based web application built with CodeIgniter 4 for managing game top-ups and related services.</p>
-        <p><strong>Note:</strong> This application requires a PHP server to run. GitHub Pages only serves static files and cannot execute PHP code.</p>
-        <p>To run this application:</p>
-        <ul style="text-align: left; display: inline-block;">
-            <li>Clone the repository</li>
-            <li>Set up a PHP environment (XAMPP, WAMP, or similar)</li>
-            <li>Import the database from <code>db_uts_10122491 .sql</code></li>
-            <li>Run the application using <code>php spark serve</code></li>
-            <li>Access at <code>http://localhost:8080</code></li>
-        </ul>
-        <div class="links">
-            <a href="https://github.com/Afirdo06/TopUp">View Source Code</a>
-            <a href="README.md">View README</a>
+    <main class="wrap">
+        <span class="tag">Proyek perkuliahan</span>
+        <h1>Top<em>Up</em></h1>
+        <p>Aplikasi web top-up game dengan dua peran: <strong>pengguna</strong> yang memesan top-up, dan <strong>admin</strong> yang mengelola game, paket harga, dan transaksi. Dibangun dengan PHP dan CodeIgniter 4.</p>
+
+        <p class="note"><strong>Catatan:</strong> aplikasi ini butuh server PHP dan MySQL. GitHub Pages hanya menyajikan berkas statis, jadi halaman ini hanya memperkenalkan proyeknya. Untuk mencobanya, jalankan di komputer sendiri (langkah di bawah).</p>
+
+        <h2>Fitur</h2>
+        <div class="grid">
+            <div class="box"><b>Pengguna</b>Daftar dan login, pilih game, nominal, dan metode pembayaran, lalu kirim pesanan.</div>
+            <div class="box"><b>Admin</b>Dashboard dan grafik transaksi, kelola game, paket, dan transaksi.</div>
+            <div class="box"><b>Keamanan</b>Kata sandi di-hash, akses admin dijaga, proteksi CSRF, unggah gambar dibatasi, output di-escape.</div>
         </div>
-    </div>
+
+        <h2>Menjalankan di komputer sendiri</h2>
+        <ul>
+            <li>Pasang PHP 8.1+ dan MySQL/MariaDB (misalnya lewat Laragon atau XAMPP).</li>
+            <li>Buat database <code>db_uts_10122491</code>, lalu impor <code>Topup.sql</code>.</li>
+            <li>Salin <code>env</code> menjadi <code>.env</code> dan isi pengaturan <code>app.baseURL</code> serta <code>database.default.*</code>.</li>
+            <li>Jalankan server pengembangan dan buka <code>http://localhost:8080</code>.</li>
+        </ul>
+        <pre><code>mysql -u root db_uts_10122491 &lt; Topup.sql
+cp env .env
+php spark serve</code></pre>
+        <p>Akun demo dan penjelasan keamanan ada di README.</p>
+
+        <div class="links">
+            <a class="p" href="https://github.com/Afirdo06/TopUp#readme">Baca README</a>
+            <a class="g" href="https://github.com/Afirdo06/TopUp">Lihat kode di GitHub</a>
+            <a class="g" href="https://afirdo06.github.io/portofolio/">Portofolio saya</a>
+        </div>
+
+        <footer>10122491 &middot; Afirdo Ridwan Pakpahan &middot; IF-5</footer>
+    </main>
 </body>
 </html>
